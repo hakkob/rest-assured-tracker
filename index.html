@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REST Assured — Learning Path</title>
+  <style>
+    :root {
+      --bg: #0e0f11;
+      --surface: #16181c;
+      --surface2: #1e2127;
+      --border: #2a2d35;
+      --border-strong: #3a3e4a;
+      --text: #e8e9ec;
+      --text-muted: #6b7080;
+      --text-dim: #4a4f5e;
+      --accent: #4f8ef7;
+      --accent-dim: #1a2a4a;
+      --accent-text: #7aaaff;
+      --green: #3ecf8e;
+      --green-dim: #0d2e1f;
+      --green-text: #5de0a8;
+      --amber: #f5a623;
+      --amber-dim: #2e1f08;
+      --amber-text: #f7bc5a;
+      --purple: #9f7aea;
+      --purple-dim: #1e1533;
+      --purple-text: #b794f4;
+      --red: #f56565;
+      --red-dim: #2d1515;
+      --red-text: #fc8181;
+      --radius: 8px;
+      --radius-sm: 5px;
+      --mono: 'JetBrains Mono', 'Fira Mono', 'Cascadia Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .header-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.4px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── Progress strip ── */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pct {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-text);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .done-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ── Phase ── */
+    .phase {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .phase-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+      transition: background .12s;
+    }
+
+    .phase-head:hover { background: var(--surface2); }
+
+    .phase-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .phase-title {
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+      color: var(--text);
+    }
+
+    .phase-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .phase-duration {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .phase-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-dim);
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+
+    .phase-chevron.open { transform: rotate(180deg); }
+
+    .phase-body {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      background: var(--bg);
+    }
+
+    .phase-body.open { display: flex; }
+
+    /* ── Topic row ── */
+    .topic {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .1s;
+    }
+
+    .topic:hover { background: var(--surface); }
+
+    .topic.done { background: transparent; }
+
+    .topic-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+
+    .topic.done .topic-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-icon {
+      display: none;
+      width: 10px;
+      height: 10px;
+    }
+
+    .topic.done .check-icon { display: block; }
+
+    .topic-content { flex: 1; min-width: 0; }
+
+    .topic-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .topic.done .topic-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--text-dim);
+    }
+
+    .topic-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topic-time {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .topic-link {
+      font-size: 11px;
+      color: var(--accent-text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      opacity: .8;
+    }
+
+    .topic-link:hover { opacity: 1; text-decoration: underline; }
+
+    /* ── Color themes per phase ── */
+    .p-blue .phase-pip  { background: var(--accent); }
+    .p-blue .phase-badge { background: var(--accent-dim); color: var(--accent-text); border-color: #2a4a8a; }
+
+    .p-green .phase-pip  { background: var(--green); }
+    .p-green .phase-badge { background: var(--green-dim); color: var(--green-text); border-color: #1a5e3c; }
+
+    .p-amber .phase-pip  { background: var(--amber); }
+    .p-amber .phase-badge { background: var(--amber-dim); color: var(--amber-text); border-color: #5e3e12; }
+
+    .p-purple .phase-pip  { background: var(--purple); }
+    .p-purple .phase-badge { background: var(--purple-dim); color: var(--purple-text); border-color: #3d2a6e; }
+
+    .p-red .phase-pip  { background: var(--red); }
+    .p-red .phase-badge { background: var(--red-dim); color: var(--red-text); border-color: #5e2222; }
+
+    /* ── Footer actions ── */
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .reset-btn {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all .12s;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      header h1 { font-size: 20px; }
+      .pct { font-size: 16px; }
+      .phase-duration { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="header-eyebrow">QA skill track</div>
+      <h1>API Testing with REST Assured</h1>
+      <p>30 topics across 5 phases — ~8–10 weeks to proficiency. Click any topic to mark it done.</p>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="pbar"></div>
+      </div>
+      <div class="progress-stats">
+        <div>
+          <div class="pct" id="pct">0%</div>
+          <div class="done-label" id="done-label">0 / 30 done</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="phases-root"></div>
+
+    <div class="footer-row">
+      <span class="footer-note">Progress saved in your browser (localStorage)</span>
+      <button class="reset-btn" onclick="resetAll()">Reset progress</button>
+    </div>
+  </div>
+
+<script>
+const PHASES = [
+  {
+    id:"p1", color:"p-blue", title:"Phase 1 — Foundations", weeks:"~2 weeks",
+    topics:[
+      {id:"t01",title:"HTTP fundamentals: methods, status codes, headers, request/response cycle",time:"3h",links:[{label:"MDN HTTP overview",url:"https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"}]},
+      {id:"t02",title:"REST principles: resources, URIs, statelessness, CRUD mapping",time:"2h",links:[{label:"RESTful API Tutorial",url:"https://restfulapi.net/"}]},
+      {id:"t03",title:"JSON: structure, data types, nested objects, arrays",time:"2h",links:[{label:"json.org",url:"https://www.json.org/json-en.html"}]},
+      {id:"t04",title:"Manual API testing with Postman — collections, environments, scripting",time:"4h",links:[{label:"Postman Learning Center",url:"https://learning.postman.com/docs/getting-started/first-steps/overview/"}]},
+      {id:"t05",title:"Java fundamentals: classes, methods, variables, conditionals, loops",time:"6h",links:[{label:"Codecademy Learn Java",url:"https://www.codecademy.com/learn/learn-java"}]},
+      {id:"t06",title:"Maven: project structure, pom.xml, dependency management",time:"2h",links:[{label:"Maven in 5 minutes",url:"https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html"}]},
+    ]
+  },
+  {
+    id:"p2", color:"p-green", title:"Phase 2 — REST Assured Core", weeks:"~2–3 weeks",
+    topics:[
+      {id:"t07",title:"Setup: add REST Assured to Maven pom.xml, first GET request",time:"2h",links:[{label:"rest-assured.io",url:"https://rest-assured.io/"}]},
+      {id:"t08",title:"BDD syntax: given() / when() / then() — structure and readability",time:"3h",links:[{label:"Baeldung REST Assured guide",url:"https://www.baeldung.com/rest-assured-tutorial"}]},
+      {id:"t09",title:"Request building: query params, path params, headers, cookies",time:"3h",links:[{label:"Baeldung — parameters",url:"https://www.baeldung.com/rest-assured-parameters"}]},
+      {id:"t10",title:"Response validation: status code, body content, response headers",time:"3h",links:[{label:"REST Assured usage wiki",url:"https://github.com/rest-assured/rest-assured/wiki/Usage"}]},
+      {id:"t11",title:"Hamcrest matchers: equalTo, hasItem, containsString, greaterThan",time:"3h",links:[{label:"Hamcrest tutorial",url:"https://hamcrest.org/JavaHamcrest/tutorial"}]},
+      {id:"t12",title:"POST / PUT / PATCH / DELETE: sending JSON request bodies",time:"3h",links:[{label:"Baeldung — POST with JSON",url:"https://www.baeldung.com/rest-assured-post-json-request"}]},
+      {id:"t13",title:"Deserializing responses into POJOs with Jackson / GSON",time:"4h",links:[{label:"Baeldung — object mapping",url:"https://www.baeldung.com/rest-assured-response"}]},
+    ]
+  },
+  {
+    id:"p3", color:"p-amber", title:"Phase 3 — Intermediate Patterns", weeks:"~2 weeks",
+    topics:[
+      {id:"t14",title:"Authentication: Basic Auth, Bearer token, API keys, OAuth2 flows",time:"4h",links:[{label:"REST Assured auth wiki",url:"https://github.com/rest-assured/rest-assured/wiki/Usage#authentication"}]},
+      {id:"t15",title:"RequestSpecification and ResponseSpecification: reusable base config",time:"3h",links:[{label:"Baeldung — specifications",url:"https://www.baeldung.com/rest-assured-authentication"}]},
+      {id:"t16",title:"TestNG integration: @Test, @BeforeClass, data providers, test groups",time:"4h",links:[{label:"TestNG documentation",url:"https://testng.org/doc/"}]},
+      {id:"t17",title:"Test data management: JSON/CSV files, builder pattern, factory classes",time:"3h",links:[]},
+      {id:"t18",title:"JSONPath and XmlPath: extracting nested values from responses",time:"3h",links:[{label:"REST Assured JSONPath",url:"https://github.com/rest-assured/rest-assured/wiki/Usage#json-using-jsonpath"}]},
+      {id:"t19",title:"Chaining requests: extract a token or ID from response, pass to next call",time:"3h",links:[]},
+    ]
+  },
+  {
+    id:"p4", color:"p-purple", title:"Phase 4 — Advanced and Real-World", weeks:"~2–3 weeks",
+    topics:[
+      {id:"t20",title:"JSON Schema validation: asserting response structure, not just values",time:"3h",links:[{label:"REST Assured schema validation",url:"https://github.com/rest-assured/rest-assured/wiki/Usage#json-schema-validation"}]},
+      {id:"t21",title:"API mocking with WireMock: stubs, request matching, response templating",time:"5h",links:[{label:"WireMock docs",url:"https://wiremock.org/docs/"}]},
+      {id:"t22",title:"Test reporting: Allure annotations, report generation, history trends",time:"4h",links:[{label:"Allure Java docs",url:"https://allurereport.org/docs/junit5/"}]},
+      {id:"t23",title:"Azure DevOps pipeline: Maven test task, publish test results, fail gates",time:"4h",links:[{label:"ADO Maven task",url:"https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/maven-v4?view=azure-pipelines"}]},
+      {id:"t24",title:"Framework design: base classes, config management, utility layers",time:"5h",links:[]},
+      {id:"t25",title:"Parallel execution: TestNG parallel config, thread-safe request specs",time:"3h",links:[]},
+    ]
+  },
+  {
+    id:"p5", color:"p-red", title:"Phase 5 — Capstone Project", weeks:"~1–2 weeks",
+    topics:[
+      {id:"t26",title:"Pick a target API: Reqres.in, JSONPlaceholder, or Swagger PetStore",time:"1h",links:[{label:"Reqres.in",url:"https://reqres.in/"},{label:"JSONPlaceholder",url:"https://jsonplaceholder.typicode.com/"}]},
+      {id:"t27",title:"Build full CRUD test suite covering happy path and error scenarios",time:"6h",links:[]},
+      {id:"t28",title:"Add JSON schema validation and Allure reporting to the suite",time:"3h",links:[]},
+      {id:"t29",title:"Wire the suite to a CI pipeline (GitHub Actions or Azure DevOps)",time:"3h",links:[]},
+      {id:"t30",title:"Write a README documenting setup, structure, and how to run tests",time:"2h",links:[]},
+    ]
+  }
+];
+
+const TOTAL = PHASES.reduce((a,p)=>a+p.topics.length,0);
+let done = JSON.parse(localStorage.getItem("ra_done")||"{}");
+
+function save(){ localStorage.setItem("ra_done", JSON.stringify(done)); }
+
+function updateProgress(){
+  const count = Object.values(done).filter(Boolean).length;
+  const pct = Math.round(count/TOTAL*100);
+  document.getElementById("pbar").style.width = pct+"%";
+  document.getElementById("pct").textContent = pct+"%";
+  document.getElementById("done-label").textContent = count+" / "+TOTAL+" done";
+  PHASES.forEach(phase=>{
+    const dc = phase.topics.filter(t=>done[t.id]).length;
+    const badge = document.getElementById("badge-"+phase.id);
+    if(badge) badge.textContent = dc+"/"+phase.topics.length;
+  });
+}
+
+function toggleTopic(id){
+  done[id]=!done[id];
+  save();
+  const el=document.getElementById("t-"+id);
+  el.classList.toggle("done",done[id]);
+  updateProgress();
+}
+
+function togglePhase(pid){
+  const body=document.getElementById("body-"+pid);
+  const chev=document.getElementById("chev-"+pid);
+  const isOpen=body.classList.contains("open");
+  body.classList.toggle("open",!isOpen);
+  chev.classList.toggle("open",!isOpen);
+}
+
+function resetAll(){
+  if(!confirm("Reset all progress?")) return;
+  done={};save();
+  document.querySelectorAll(".topic").forEach(el=>el.classList.remove("done"));
+  updateProgress();
+}
+
+function render(){
+  const root=document.getElementById("phases-root");
+  root.innerHTML="";
+  PHASES.forEach(phase=>{
+    const dc=phase.topics.filter(t=>done[t.id]).length;
+    const div=document.createElement("div");
+    div.className="phase "+phase.color;
+    div.innerHTML=`
+      <div class="phase-head" onclick="togglePhase('${phase.id}')">
+        <div class="phase-pip"></div>
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-badge" id="badge-${phase.id}">${dc}/${phase.topics.length}</span>
+        <span class="phase-duration">${phase.weeks}</span>
+        <svg class="phase-chevron open" id="chev-${phase.id}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 6l4 4 4-4"/>
+        </svg>
+      </div>
+      <div class="phase-body open" id="body-${phase.id}">
+        ${phase.topics.map(t=>`
+          <div class="topic${done[t.id]?" done":""}" id="t-${t.id}" onclick="toggleTopic('${t.id}')">
+            <div class="topic-check">
+              <svg class="check-icon" viewBox="0 0 10 10" fill="none" stroke="#0e0f11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 5l2.5 2.5L8 3"/>
+              </svg>
+            </div>
+            <div class="topic-content">
+              <div class="topic-title">${t.title}</div>
+              <div class="topic-meta">
+                <span class="topic-time">${t.time}</span>
+                ${t.links.map(l=>`<a class="topic-link" href="${l.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${l.label} ↗</a>`).join("")}
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    root.appendChild(div);
+  });
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
